@@ -1,5 +1,6 @@
 <template>
   <button
+    ref="_ref"
     class="x-button"
     :class="{
         [`x-button--${type}`]: type,
@@ -9,6 +10,8 @@
        'is-circle': circle,
        'is-disabled': disabled,
     }"
+    :autoFocus="autoFocus"
+    :type="nativeType"
     :disabled="disabled"
   >
   <span>
@@ -18,11 +21,21 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { ButtonProps } from "./types";
 defineOptions({
     name: 'XButton'
 })
-defineProps<ButtonProps>();
+withDefaults(defineProps<ButtonProps>(), {
+    nativeType: 'button'
+});
+
+const _ref = ref<HTMLButtonElement>()
+
+// 暴露组件实例
+defineExpose({
+    ref: _ref
+})
 </script>
 
 <style scoped></style>
