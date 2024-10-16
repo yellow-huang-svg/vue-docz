@@ -38,8 +38,5 @@ defineExpose({
 })
 </script>
 
-<style >
-.x-button {
-    background-color: var(--main-bg-color);
-}
+<style scoped>
 </style>
