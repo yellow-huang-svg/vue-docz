@@ -16,14 +16,16 @@
     >
       <slot name="title">{{ title }}</slot>
     </div>
-    <Transition name="slide">
-        <div
-            class="x-collapse-item__content"
-            :id="`item-content-${name}`"
-            v-show="isActive"
-            >
-            <slot />
+    <Transition name="slide" v-on="transitionEvents">
+        <div class="x-collapse-item__wrapper" v-show="isActive">
+            <div
+                class="x-collapse-item__content"
+                :id="`item-content-${name}`"
+                >
+                    <slot />
+            </div>
         </div>
+        
     </Transition>
   </div>
 </template>
@@ -51,20 +53,24 @@ const handleClick = () => {
 const transitionEvents: Record<string, (el: HTMLElement) => void> = {
     beforeEnter(el) {
         el.style.height = '0px'
+        el.style.overflow = 'hidden'
     },
     enter(el) {
         el.style.height = `${el.scrollHeight}px`
     },
     afterEnter(el) {
+        el.style.overflow = ''
         el.style.height = ''
     },
     beforeLeave(el) {
+        el.style.overflow = 'hidden'
         el.style.height = `${el.scrollHeight}px`
     },
     leave(el) {
         el.style.height = '0px'
     },
     afterLeave(el) {
+        el.style.overflow = ''
         el.style.height = ''
     }
 }
