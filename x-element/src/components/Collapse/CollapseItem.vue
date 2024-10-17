@@ -47,4 +47,25 @@ const handleClick = () => {
   }
   collapseContext?.handleItemClick(props.name);
 };
+
+const transitionEvents: Record<string, (el: HTMLElement) => void> = {
+    beforeEnter(el) {
+        el.style.height = '0px'
+    },
+    enter(el) {
+        el.style.height = `${el.scrollHeight}px`
+    },
+    afterEnter(el) {
+        el.style.height = ''
+    },
+    beforeLeave(el) {
+        el.style.height = `${el.scrollHeight}px`
+    },
+    leave(el) {
+        el.style.height = '0px'
+    },
+    afterLeave(el) {
+        el.style.height = ''
+    }
+}
 </script>
