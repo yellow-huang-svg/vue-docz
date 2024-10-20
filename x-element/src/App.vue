@@ -4,6 +4,8 @@ import Collapse from '@/components/Collapse/Collapse.vue';
 import Item from '@/components/Collapse/CollapseItem.vue';
 import { ref, onMounted } from 'vue';
 import type { ButtonInstance } from './components/Button/types';
+import Icon from '@/components/Icon/Icon.vue'
+
 const buttonRef = ref<ButtonInstance | null>(null)
 
 const openedValue = ref(['a'])
@@ -22,9 +24,8 @@ onMounted(() => {
 <template>
   <header>
     <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
-
   </header>
-
+  <Icon icon="fa-solid fa-user-secret"></Icon>
   <main>
     <Button ref="buttonRef">Test Button</Button>
     <Button plain>Plain Button</Button>
