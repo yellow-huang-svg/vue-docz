@@ -7,6 +7,7 @@ import type { ButtonInstance } from './components/Button/types';
 import Icon from '@/components/Icon/Icon.vue'
 
 const buttonRef = ref<ButtonInstance | null>(null)
+const size = ref<any>('3x')
 
 const openedValue = ref(['a'])
 
@@ -16,6 +17,7 @@ onMounted(() => {
   }
   setTimeout(() => {
     openedValue.value = ['a', 'b']
+    size.value = '2x'
   }, 200)
 })
 
@@ -25,7 +27,7 @@ onMounted(() => {
   <header>
     <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
   </header>
-  <Icon icon="fa-solid fa-user-secret"></Icon>
+  <Icon icon="fa-solid fa-user-secret" :size="size" type="danger"></Icon>
   <main>
     <Button ref="buttonRef">Test Button</Button>
     <Button plain>Plain Button</Button>
