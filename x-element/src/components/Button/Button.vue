@@ -9,11 +9,14 @@
        'is-round': round,
        'is-circle': circle,
        'is-disabled': disabled,
+       'is-loading': loading
     }"
     :autoFocus="autoFocus"
     :type="nativeType"
-    :disabled="disabled"
+    :disabled="disabled || loading"
   >
+  <Icon icon="spinner" spin v-if="loading"></Icon>
+  <Icon :icon="icon" v-if="icon"></Icon>
   <span>
     <slot />
   </span>
@@ -23,6 +26,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { ButtonProps } from "./types";
+import Icon from '@/components/Icon/Icon.vue'
 defineOptions({
     name: 'XButton'
 })

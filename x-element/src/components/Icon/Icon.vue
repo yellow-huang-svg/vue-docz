@@ -1,5 +1,5 @@
 <template>
-        <i class="x-icon" :class="{[`x-icon--${type}`] : type}">
+        <i class="x-icon" :class="{[`x-icon--${type}`] : type}" v-bind="$attrs" :style="customStyles">
             <font-awesome-icon v-bind="filteredProps" />
         </i>
 </template>
