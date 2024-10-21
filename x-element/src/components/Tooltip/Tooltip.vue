@@ -12,9 +12,9 @@
 </template>
     
 <script setup lang='ts'>
-import { ref, watch, reactive } from 'vue'
+import { ref, watch, reactive, onUnmounted } from 'vue'
 import { Instance, createPopper } from '@popperjs/core';
-import type { TooltipEmits, TooltipProps } from './types'
+import type { TooltipEmits, TooltipProps, TooltipInstance } from './types'
 import useClickOutSide from '../../hooks/useClickOutSide';
 const props = withDefaults(defineProps<TooltipProps>(), {
     placement: 'bottom',
@@ -27,7 +27,7 @@ const isOpen = ref(false)
 const popperNode = ref<HTMLElement>()
 const triggerNode = ref<HTMLElement>()
 const popperContainerNode = ref<HTMLElement>()
-let poperInstance: Instance | null = null
+let popperInstance: Instance | null = null
 let events: Record<string, any> = reactive({})
 let outerEvents: Record<string, any> = reactive({})
 
@@ -55,14 +55,23 @@ const attachEvents = () => {
     }
 }
 
-attachEvents()
-
 useClickOutSide(popperContainerNode, () => {
-    if (props.trigger === 'click' && isOpen.value) {
+    if (props.trigger === 'click' && isOpen.value && !props.manual) {
         close()
     }
 })
+if (!props.manual) {
+    attachEvents()
+}
 
+watch(() => props.manual, (isManual) => {
+    if (isManual) {
+        events = {}
+        outerEvents = {}
+    } else {
+        attachEvents()
+    }
+})
 watch(() => props.trigger, (newTrigger, oldTrigger) => {
     if (newTrigger !== oldTrigger) {
         // clear the events
@@ -75,12 +84,21 @@ watch(() => props.trigger, (newTrigger, oldTrigger) => {
 watch(isOpen, (newValue) => {
     if (newValue) {
         if (triggerNode.value && popperNode.value) {
-            poperInstance = createPopper(triggerNode.value, popperNode.value, { placement: props.placement })
+            popperInstance = createPopper(triggerNode.value, popperNode.value, { placement: props.placement })
         } else {
-            poperInstance?.destroy()
+            popperInstance?.destroy()
         }
     }
 }, { flush: 'post' })
+
+onUnmounted(() => {
+    popperInstance?.destroy()
+})
+
+defineExpose<TooltipInstance>({
+    'show': open,
+    'hide': close
+})
 </script>
     
 <style>

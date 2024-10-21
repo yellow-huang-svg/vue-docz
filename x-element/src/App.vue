@@ -5,9 +5,11 @@ import Collapse from '@/components/Collapse/Collapse.vue';
 import Item from '@/components/Collapse/CollapseItem.vue';
 import { ref, onMounted } from 'vue';
 import type { ButtonInstance } from './components/Button/types';
+import type { TooltipInstance } from './components/Tooltip/types';
 import Icon from '@/components/Icon/Icon.vue'
 
 const buttonRef = ref<ButtonInstance | null>(null)
+const tooltipRef = ref<TooltipInstance | null>(null)
 const size = ref<any>('3x')
 const openedValue = ref(['a'])
 const trigger = ref<any>('hover')
@@ -23,11 +25,19 @@ onMounted(() => {
   }, 2000)
 })
 
+const open = () => {
+  tooltipRef.value?.show()
+}
+
+const hide = () => {
+  tooltipRef.value?.hide()
+}
+
 </script>
 
 <template>
   <header>
-    <Tooltip placement="right" :trigger="trigger">
+    <Tooltip placement="right" :trigger="trigger" ref="tooltipRef" manual>
       <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
       <template #content>
         <div>
@@ -38,8 +48,8 @@ onMounted(() => {
   </header>
   <Icon icon="fa-solid fa-user-secret" :size="size" type="danger"></Icon>
   <main>
-    <Button ref="buttonRef">Test Button</Button>
-    <Button plain>Plain Button</Button>
+    <Button ref="buttonRef" @click="open">Test Button</Button>
+    <Button plain @click="hide">Plain Button</Button>
     <Button round>Round Button</Button>
     <Button circle>X</Button>
     <Button disabled>Disabled Button</Button><br/><br/>
