@@ -7,12 +7,15 @@ import { ref, onMounted } from 'vue';
 import type { ButtonInstance } from './components/Button/types';
 import type { TooltipInstance } from './components/Tooltip/types';
 import Icon from '@/components/Icon/Icon.vue'
+import { Options } from '@popperjs/core'
 
 const buttonRef = ref<ButtonInstance | null>(null)
 const tooltipRef = ref<TooltipInstance | null>(null)
 const size = ref<any>('3x')
 const openedValue = ref(['a'])
 const trigger = ref<any>('hover')
+
+const options: Partial<Options> = ({ placement: 'right-end', strategy: 'fixed'})
 
 onMounted(() => {
   if (buttonRef.value) {
@@ -37,7 +40,7 @@ const hide = () => {
 
 <template>
   <header>
-    <Tooltip placement="right" :trigger="trigger" ref="tooltipRef" manual>
+    <Tooltip placement="right" :trigger="trigger" ref="tooltipRef" manual :popper-options="options">
       <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
       <template #content>
         <div>
