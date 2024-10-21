@@ -4,14 +4,13 @@ import Button from '@/components/Button/Button.vue';
 import Collapse from '@/components/Collapse/Collapse.vue';
 import Item from '@/components/Collapse/CollapseItem.vue';
 import { ref, onMounted } from 'vue';
-import { createPopper } from '@popperjs/core'
-import type { Instance } from '@popperjs/core'
 import type { ButtonInstance } from './components/Button/types';
 import Icon from '@/components/Icon/Icon.vue'
 
 const buttonRef = ref<ButtonInstance | null>(null)
 const size = ref<any>('3x')
 const openedValue = ref(['a'])
+const trigger = ref<any>('hover')
 
 onMounted(() => {
   if (buttonRef.value) {
@@ -20,14 +19,15 @@ onMounted(() => {
   setTimeout(() => {
     openedValue.value = ['a', 'b']
     size.value = '2x'
-  }, 200)
+    trigger.value = 'click'                                                                               
+  }, 2000)
 })
 
 </script>
 
 <template>
   <header>
-    <Tooltip placement="right">
+    <Tooltip placement="right" :trigger="trigger">
       <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
       <template #content>
         <div>
