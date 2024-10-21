@@ -1,21 +1,28 @@
 <script setup lang="ts">
+import Dropdown from '@/components/Dropdown/Dropdown.vue'
 import Tooltip from '@/components/Tooltip/Tooltip.vue';
 import Button from '@/components/Button/Button.vue';
 import Collapse from '@/components/Collapse/Collapse.vue';
 import Item from '@/components/Collapse/CollapseItem.vue';
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, h } from 'vue';
 import type { ButtonInstance } from './components/Button/types';
 import type { TooltipInstance } from './components/Tooltip/types';
 import Icon from '@/components/Icon/Icon.vue'
 import { Options } from '@popperjs/core'
 
+import { MenuOption } from '@/components/Dropdown/types'
 const buttonRef = ref<ButtonInstance | null>(null)
 const tooltipRef = ref<TooltipInstance | null>(null)
 const size = ref<any>('3x')
 const openedValue = ref(['a'])
-const trigger = ref<any>('hover')
+const trigger = ref<any>('click')
 
-const options: Partial<Options> = ({ placement: 'right-end', strategy: 'fixed'})
+const options: MenuOption[] = [
+  { key: 1, label: h('b', 'this is bold') },
+  { key: 2, label: 'item2', disabled: true },
+  { key: 3, label: 'item3', divided: true },
+  { key: 4, label: 'item4' }
+]
 
 onMounted(() => {
   if (buttonRef.value) {
@@ -39,14 +46,14 @@ const hide = () => {
 
 <template>
   <header>
-    <Tooltip placement="right" :trigger="trigger" ref="tooltipRef" :open-delay="1000" :close-delay="1000">
+    <Dropdown placement="right" :trigger="trigger" :menu-options="options" :open-delay="500" :close-delay="500">
       <img  alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
       <template #content>
         <div>
           hello tooltip
         </div>
       </template>
-    </Tooltip>
+    </Dropdown>
   </header>
   <Icon icon="fa-solid fa-user-secret" :size="size" type="danger"></Icon>
   <main>
