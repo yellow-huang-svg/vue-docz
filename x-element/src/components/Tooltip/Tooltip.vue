@@ -1,5 +1,5 @@
 <template>
-    <div class="x-tooltip" v-on="outerEvents">
+    <div class="x-tooltip" v-on="outerEvents" ref="popperContainerNode">
         <div class="x-tooltip__trigger" ref="triggerNode" v-on="events">
             <slot />
         </div>
@@ -15,6 +15,7 @@
 import { ref, watch, reactive } from 'vue'
 import { Instance, createPopper } from '@popperjs/core';
 import type { TooltipEmits, TooltipProps } from './types'
+import useClickOutSide from '../../hooks/useClickOutSide';
 const props = withDefaults(defineProps<TooltipProps>(), {
     placement: 'bottom',
     trigger: 'hover'
@@ -25,6 +26,7 @@ const emits = defineEmits<TooltipEmits>()
 const isOpen = ref(false)
 const popperNode = ref<HTMLElement>()
 const triggerNode = ref<HTMLElement>()
+const popperContainerNode = ref<HTMLElement>()
 let poperInstance: Instance | null = null
 let events: Record<string, any> = reactive({})
 let outerEvents: Record<string, any> = reactive({})
@@ -54,6 +56,12 @@ const attachEvents = () => {
 }
 
 attachEvents()
+
+useClickOutSide(popperContainerNode, () => {
+    if (props.trigger === 'click' && isOpen.value) {
+        close()
+    }
+})
 
 watch(() => props.trigger, (newTrigger, oldTrigger) => {
     if (newTrigger !== oldTrigger) {
