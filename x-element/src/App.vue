@@ -40,7 +40,7 @@ const hide = () => {
 <template>
   <header>
     <Tooltip placement="right" :trigger="trigger" ref="tooltipRef" :open-delay="1000" :close-delay="1000">
-      <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+      <img  alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
       <template #content>
         <div>
           hello tooltip
@@ -92,7 +92,6 @@ header {
 
 .logo {
   display: block;
-  margin: 0 auto 2rem;
 }
 
 @media (min-width: 1024px) {
@@ -103,7 +102,7 @@ header {
   }
 
   .logo {
-    margin: 0 2rem 0 0;
+    border: 1px solid red;
   }
 
   header .wrapper {
