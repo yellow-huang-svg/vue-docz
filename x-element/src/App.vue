@@ -24,7 +24,6 @@ onMounted(() => {
   setTimeout(() => {
     openedValue.value = ['a', 'b']
     size.value = '2x'
-    trigger.value = 'click'                                                                               
   }, 2000)
 })
 
@@ -40,7 +39,7 @@ const hide = () => {
 
 <template>
   <header>
-    <Tooltip placement="right" :trigger="trigger" ref="tooltipRef" manual :popper-options="options">
+    <Tooltip placement="right" :trigger="trigger" ref="tooltipRef" :open-delay="1000" :close-delay="1000">
       <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
       <template #content>
         <div>
