@@ -3,21 +3,29 @@ import Button from '@/components/Button/Button.vue';
 import Collapse from '@/components/Collapse/Collapse.vue';
 import Item from '@/components/Collapse/CollapseItem.vue';
 import { ref, onMounted } from 'vue';
+import { createPopper } from '@popperjs/core'
+import type { Instance } from '@popperjs/core'
 import type { ButtonInstance } from './components/Button/types';
 import Icon from '@/components/Icon/Icon.vue'
 
 const buttonRef = ref<ButtonInstance | null>(null)
 const size = ref<any>('3x')
-
 const openedValue = ref(['a'])
+const overlayNode = ref<HTMLElement>()
+const triggerNode = ref<HTMLElement>()
+let popperInstance: Instance | null = null
 
 onMounted(() => {
   if (buttonRef.value) {
     console.log('buttonRef', buttonRef.value.ref)
   }
+  if (overlayNode.value && triggerNode.value) {
+    popperInstance = createPopper(triggerNode.value, overlayNode.value, { placement: 'right'})
+  }
   setTimeout(() => {
     openedValue.value = ['a', 'b']
     size.value = '2x'
+    popperInstance?.setOptions({ placement: 'bottom'})
   }, 200)
 })
 
@@ -25,7 +33,8 @@ onMounted(() => {
 
 <template>
   <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" ref="triggerNode" />
+    <div ref="overlayNode"><h1>hello tooltip</h1></div>
   </header>
   <Icon icon="fa-solid fa-user-secret" :size="size" type="danger"></Icon>
   <main>
