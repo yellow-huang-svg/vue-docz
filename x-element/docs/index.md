@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: "X Element"
-  text: "vue3 + ts"
+  text: "A VitePress Site"
   tagline: My great project tagline
   actions:
     - theme: brand
