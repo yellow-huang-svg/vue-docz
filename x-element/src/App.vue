@@ -9,6 +9,7 @@ import type { ButtonInstance } from './components/Button/types';
 import type { TooltipInstance } from './components/Tooltip/types';
 import Icon from '@/components/Icon/Icon.vue'
 import { Options } from '@popperjs/core'
+import { createMessage } from '@/components/Message/method'
 
 import { MenuOption } from '@/components/Dropdown/types'
 const buttonRef = ref<ButtonInstance | null>(null)
@@ -25,6 +26,9 @@ const options: MenuOption[] = [
 ]
 
 onMounted(() => {
+  createMessage({ message: 'hello world', duration: 0})
+  createMessage({ message: 'hello world11111111111', duration: 0})
+  createMessage({ message: 'hello', duration: 0})
   if (buttonRef.value) {
     console.log('buttonRef', buttonRef.value.ref)
   }
