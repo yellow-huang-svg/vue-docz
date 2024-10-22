@@ -9,6 +9,8 @@ export const createMessage = (props: CreateMessageProps) => {
     const id = `message_${seed++}`
     const container = document.createElement('div')
     const destroy = () => {
+        console.log(1111);
+
         // 删除数组中的实例
         const idx = instances.findIndex(instance => instance.id === id)
         if (idx === -1) return
@@ -18,6 +20,8 @@ export const createMessage = (props: CreateMessageProps) => {
     // 手动调用删除，其实就是手动的调整组件中 visible 的值
     // visible 是通过 expose 传出来的
     const manualDestroy = () => {
+        // console.log(1111);
+        
         const instance = instances.find(instance => instance.id === id)
         if (instance) {
             instance.vm.exposed!.visible.value = false

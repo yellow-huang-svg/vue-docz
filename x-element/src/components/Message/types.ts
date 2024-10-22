@@ -8,7 +8,8 @@ export interface MessageProps {
     type?: MessageType
     offset?: number
     id: string
-    zIndex: number
+    zIndex: number,
+    transitionName?: string,
     onDestroy: () => void
 }
 

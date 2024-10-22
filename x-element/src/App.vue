@@ -26,8 +26,8 @@ const options: MenuOption[] = [
 ]
 
 onMounted(() => {
-  createMessage({ message: 'hello world', duration: 3000})
-  createMessage({ message: 'hello world11111111111', duration: 3000})
+  createMessage({ message: 'hello world', duration: 0, type: 'danger'})
+  createMessage({ message: 'hello world11111111111', duration: 0, showClose: true})
   createMessage({ message: 'hello', duration: 3000})
   if (buttonRef.value) {
     console.log('buttonRef', buttonRef.value.ref)
