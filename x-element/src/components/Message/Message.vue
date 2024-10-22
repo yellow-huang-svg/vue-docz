@@ -19,7 +19,7 @@
 </template>
     
 <script setup lang='ts'>
-import { ref, onMounted, watch, computed, nextTick } from 'vue';
+import { ref, onMounted, watch, computed, nextTick, getCurrentInstance } from 'vue';
 import type { MessageProps, MessageContext } from './types'
 import RenderVNode from '../Common/RenderVnode';
 import Icon from '@/components/Icon/Icon.vue';
@@ -34,11 +34,12 @@ const props = withDefaults(defineProps<MessageProps>(), {
 })
 
 const messageRef = ref<HTMLDivElement>()
+const instance = getCurrentInstance()
 // 计算偏移高度
 // 这个div的高度
 const height = ref(0)
 // 上一个实例的最下面的坐标数字，第一个是0
-const lastOffset = computed(() => getLastBottomOffset())
+const lastOffset = computed(() => getLastBottomOffset(props.id))
 // 这个元素应该使用的top
 const topOffset = computed(() => props.offset + lastOffset.value)
 // 这个元素为下一个元素预留 offset，也就是它最低端bottom的值
