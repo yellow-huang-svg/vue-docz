@@ -3,6 +3,8 @@
         ref="messageRef"
         :style="cssStyle"
         v-show="visible"
+        @mouseenter="clearTimer"
+        @mouseleave="startTimer"
         :class="{
             [`x-message--${type}`]: type,
             'is-close': showClose
@@ -24,6 +26,7 @@ import type { MessageProps, MessageContext } from './types'
 import RenderVNode from '../Common/RenderVnode';
 import Icon from '@/components/Icon/Icon.vue';
 import { getLastInstance, getLastBottomOffset } from './method'
+import useEventListener from '../../hooks/useEventListener';
 defineOptions({
     name: 'XMessage'
 })
@@ -51,17 +54,20 @@ const cssStyle = computed(() => ({
     zIndex: props.zIndex
 }))
 
-
-
 const visible = ref(false)
+let timer: any
 
 function startTimer() {
     if (props.duration === 0) {
         return
     }
-    setTimeout(() => {
+    timer = setTimeout(() => {
         visible.value = false
     }, props.duration)
+}
+
+function clearTimer() {
+    clearTimeout(timer)
 }
 
 watch(visible, (newValue) => {
@@ -76,6 +82,13 @@ onMounted(async () => {
     await nextTick()
     height.value = messageRef.value!.getBoundingClientRect().height
 })
+function keydown(e: Event) {
+    const event = e as KeyboardEvent
+    if (event.code === 'Escape') {
+        visible.value = false
+    }
+}
+useEventListener(document, 'keydown', keydown)
 
 defineExpose({
     bottomOffset,
