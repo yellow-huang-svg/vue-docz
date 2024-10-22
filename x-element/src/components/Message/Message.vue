@@ -30,6 +30,7 @@ defineOptions({
 const props = withDefaults(defineProps<MessageProps>(), {
     type: 'info',
     offset: 20,
+    zIndex: 2000,
     duration: 3000
 })
 
@@ -46,7 +47,8 @@ const topOffset = computed(() => props.offset + lastOffset.value)
 const bottomOffset = computed(() => height.value + topOffset.value)
 
 const cssStyle = computed(() => ({
-    top: topOffset.value + 'px'
+    top: topOffset.value + 'px',
+    zIndex: props.zIndex
 }))
 
 
@@ -76,7 +78,8 @@ onMounted(async () => {
 })
 
 defineExpose({
-    bottomOffset
+    bottomOffset,
+    visible
 })
 </script>
     

@@ -1,9 +1,11 @@
 import { render, h, shallowReactive } from 'vue'
 import type { CreateMessageProps, MessageContext } from "./types"
 import MessageConstructor from './Message.vue'
+import useZIndex from '@/hooks/useZIndex'
 const instances: MessageContext[] = shallowReactive([])
 let seed = 1
 export const createMessage = (props: CreateMessageProps) => {
+    const { nextZIndex } = useZIndex()
     const id = `message_${seed++}`
     const container = document.createElement('div')
     const destroy = () => {
@@ -13,9 +15,18 @@ export const createMessage = (props: CreateMessageProps) => {
         instances.splice(idx, 1)
         render(null, container)
     }
+    // 手动调用删除，其实就是手动的调整组件中 visible 的值
+    // visible 是通过 expose 传出来的
+    const manualDestroy = () => {
+        const instance = instances.find(instance => instance.id === id)
+        if (instance) {
+            instance.vm.exposed!.visible.value = false
+        }
+    }
     const newProps = {
         ...props,
         id,
+        zIndex: nextZIndex(),
         onDestroy: destroy
     }
     const vnode = h(MessageConstructor, newProps)
@@ -27,7 +38,8 @@ export const createMessage = (props: CreateMessageProps) => {
         id,
         vnode,
         vm,
-        props: newProps
+        props: newProps,
+        destroy: manualDestroy
     }
     instances.push(instance)
     return instance
