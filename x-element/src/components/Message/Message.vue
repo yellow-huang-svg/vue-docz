@@ -1,6 +1,8 @@
 <template>
     <div class="x-message"
-    v-show="visible"
+        ref="messageRef"
+        :style="cssStyle"
+        v-show="visible"
         :class="{
             [`x-message--${type}`]: type,
             'is-close': showClose
@@ -17,21 +19,34 @@
 </template>
     
 <script setup lang='ts'>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, computed, nextTick } from 'vue';
 import type { MessageProps, MessageContext } from './types'
 import RenderVNode from '../Common/RenderVnode';
 import Icon from '@/components/Icon/Icon.vue';
-import { getLastInstance } from './method'
+import { getLastInstance, getLastBottomOffset } from './method'
 defineOptions({
     name: 'XMessage'
 })
 const props = withDefaults(defineProps<MessageProps>(), {
     type: 'info',
+    offset: 20,
     duration: 3000
 })
 
-const prevInstance = getLastInstance()
-console.log('prev', prevInstance);
+const messageRef = ref<HTMLDivElement>()
+// 计算偏移高度
+// 这个div的高度
+const height = ref(0)
+// 上一个实例的最下面的坐标数字，第一个是0
+const lastOffset = computed(() => getLastBottomOffset())
+// 这个元素应该使用的top
+const topOffset = computed(() => props.offset + lastOffset.value)
+// 这个元素为下一个元素预留 offset，也就是它最低端bottom的值
+const bottomOffset = computed(() => height.value + topOffset.value)
+
+const cssStyle = computed(() => ({
+    top: topOffset.value + 'px'
+}))
 
 
 
@@ -52,13 +67,15 @@ watch(visible, (newValue) => {
     }
 })
 
-onMounted(() => {
+onMounted(async () => {
     visible.value = true
     startTimer()
+    await nextTick()
+    height.value = messageRef.value!.getBoundingClientRect().height
 })
 
 defineExpose({
-
+    bottomOffset
 })
 </script>
     

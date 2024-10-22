@@ -6,6 +6,7 @@ export interface MessageProps {
     duration?: number
     showClose?: boolean
     type?: MessageType
+    offset?: number
     onDestroy: () => void
 }
 
