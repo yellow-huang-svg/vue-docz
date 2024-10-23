@@ -1,132 +1,160 @@
 <template>
-    <div class="x-input"
-        :class="{
-            [`x-input--${type}`]: type,
-            [`x-input--${size}`]: size,
-            'is-disabled': disabled,
-            'is-prepend': $slots.prepend,
-            'is-append': $slots.append,
-            'is-prefix': $slots.prefix,
-            'is-suffix': $slots.suffix,
-            'is-focus': $slots.focus,
-        }">
-        <!-- input -->
-        <template v-if="type !== 'textarea'">
-            <div class="x-input__prepend" v-if="$slots.prepend">
-                <slot name="prepend" />
-            </div>
-            <div class="x-input__wrapper"></div>
-            <span v-if="$slots.prefix" class="x-input__prefix">
-                <slot name="prefix" />
-            </span>
-            <input :type="showPassword ? (passwordVisible ? 'text' : 'password') : type"
-                class="X-input__inner"
-                ref="inputRef"
-                v-bind="attrs"
-                :disabled="disabled"
-                :readonly="readonly"
-                :autocomplete="autocomplete"
-                :placeholder="placeholder"
-                :autofocus="autofocus"
-                :form="form"
-                v-model="innerValue"
-                @input="handleInput"
-                @change="handleChange"
-                @focus="handleFocus"
-                @blur="handleBlur" />
-            <span v-if="$slots.suffix || showClear || showPasswordArea" class="x-input__suffix">
-                <slot name="suffix" />
-                <Icon icon="circle-xmark" @click="clear" v-if="showClear" class="x-input_clear" />
-                <Icon icon="eye" @click="togglePasswordVisible" v-if="showPassword && passwordVisible" class="x-input_password" />
-                <Icon icon="eye-slash" @click="togglePasswordVisible" v-if="showPassword && !passwordVisible" class="x-input_password" />
-            </span>
-            <span v-if="$slots.append" class="x-input__append">
-                <slot name="append" />
-            </span>
-        </template>
-
-        <!-- textarea -->
-        <template v-else>
-            <textarea 
-                ref="inputRef"
-                class="x-textarea__wrapper"
-                v-bind="attrs"
-                :disabled="disabled"
-                :readonly="readonly"
-                :autocomplete="autocomplete"
-                :placeholder="placeholder"
-                :autofocus="autofocus"
-                :form="form"
-                v-model="innerValue"
-                @change="handleChange"
-                @input="handleInput"
-                @focus="handleFocus"
-                @blur="handleBlur"></textarea>
-        </template>
+    <div
+      class="x-input"
+      :class="{
+        [`x-input--${type}`]: type,
+        [`x-input--${size}`]: size,
+        'is-disabled': disabled,
+        'is-prepend': $slots.prepend,
+        'is-append': $slots.append,
+        'is-prefix': $slots.prefix,
+        'is-suffix': $slots.suffix,
+        'is-focus': isFocus
+      }"
+    >
+      <!-- input -->
+      <template v-if="type !== 'textarea'">
+        <!-- prepend slot -->
+        <div v-if="$slots.prepend" class="x-input__prepend">
+          <slot name="prepend" />
+        </div>
+        <div class="x-input__wrapper">
+          <!-- prefix slot -->
+          <span v-if="$slots.prefix" class="x-input__prefix">
+              <slot name="prefix" />
+          </span>
+          <input
+            class="x-input__inner"
+            :type="showPassword ? (passwordVisible ? 'text' : 'password') : type"
+            ref="inputRef"
+            v-bind="attrs"
+            :disabled="disabled"
+            :readonly="readonly"
+            :autocomplete="autocomplete"
+            :placeholder="placeholder"
+            :autofocus="autofocus"
+            :form="form"
+            v-model="innerValue"
+            @input="handleInput"
+            @change="handleChange"
+            @focus="handleFocus"
+            @blur="handleBlur"
+          />
+          <!-- suffix slot -->
+          <span v-if="$slots.suffix || showClear || showPasswordArea" class="x-input__suffix" @click="keepFocus">
+              <slot name="suffix" />
+              <Icon 
+                icon="circle-xmark"
+                v-if="showClear"
+                class="x-input__clear"
+                @click="clear"
+                @mousedown.prevent="NOOP"
+              />
+              <Icon 
+                icon="eye"
+                v-if="showPasswordArea && passwordVisible"
+                class="x-input__password"
+                @click="togglePasswordVisible"
+              />
+              <Icon 
+                icon="eye-slash"
+                v-if="showPasswordArea && !passwordVisible"
+                class="x-input__password"
+                @click="togglePasswordVisible"
+              />
+          </span>
+        </div>
+        <!-- append slot -->
+        <div v-if="$slots.append" class="x-input__append">
+          <slot name="append" />
+        </div>
+      </template>
+      <!-- textarea -->
+      <template v-else>
+        <textarea
+          class="x-textarea__wrapper"
+          v-bind="attrs"
+          ref="inputRef"
+          :disabled="disabled"
+          :readonly="readonly"
+          :autocomplete="autocomplete"
+          :placeholder="placeholder"
+          :autofocus="autofocus"
+          :form="form"
+          v-model="innerValue"
+          @input="handleInput"
+          @change="handleChange"
+          @focus="handleFocus"
+          @blur="handleBlur"
+        />
+      </template>
     </div>
-</template>
+    </template>
+    <script setup lang="ts">
+    import { ref, watch, computed, useAttrs, nextTick } from 'vue'
+    import type { Ref } from 'vue'
+    import type { InputProps, InputEmits } from './types'
+    import Icon from '../Icon/Icon.vue'
     
-<script setup lang='ts'>
-import type { InputProps, InputEmits } from './types';
-import { ref, watch, computed, useAttrs } from 'vue';
-import { Ref } from "vue";
-import Icon from '@/components/Icon/Icon.vue';
-defineOptions({
-    name: 'XInput',
-    inheritAttrs: false
-})
-
-const props = withDefaults(defineProps<InputProps>(), {
-    type: 'text',
-    autocomplete: 'off'
-})
-
-const emits = defineEmits<InputEmits>()
-const attrs = useAttrs()
-const innerValue = ref(props.modelValue)
-const isFocus = ref(false)
-const passwordVisible = ref(false)
-const inputRef = ref() as Ref<HTMLInputElement>
-
-const showClear = computed(() => props.clearable && !props.disabled && !!innerValue.value && isFocus.value)
-const showPasswordArea = computed(() => 
-    props.showPassword && !props.disabled && !!innerValue.value
-)
-const togglePasswordVisible = () => {
-    passwordVisible.value = !passwordVisible.value
-}
-
-const handleFocus = () => {
-    isFocus.value = true
-    emits('focus', event)
-}
-const handleBlur = () => {
-    isFocus.value = false
-    emits('blur', event)
-}
-const clear = () => {
-    innerValue.value = ''
-    emits('update:modelValue', '')
-    emits('clear')
-    emits('input', '')
-    emits('change', '')
-}
-watch(innerValue, (newValue) => {
-    innerValue.value = newValue
-})
-const handleInput = () => {
-    emits('update:modelValue', innerValue.value)
-    emits('input', innerValue.value)
-}
-const handleChange = () => {
-    emits('change', innerValue.value)
-}
-
-defineExpose({
-    ref: inputRef
-})
-</script>
+    defineOptions({
+      name: 'xInput',
+      inheritAttrs: false
+    })
+    const props = withDefaults(defineProps<InputProps>(), { type: 'text', autocomplete: 'off' })
+    const emits = defineEmits<InputEmits>()
+    const attrs = useAttrs()
+    const innerValue = ref(props.modelValue)
+    const isFocus = ref(false)
+    const passwordVisible = ref(false)
+    const inputRef = ref() as Ref<HTMLInputElement>
     
-<style>
-    
-</style>
+    const showClear = computed(() => 
+      props.clearable &&
+      !props.disabled &&
+      !!innerValue.value &&
+      isFocus.value
+    )
+    const showPasswordArea = computed(() => 
+      props.showPassword &&
+      !props.disabled &&
+      !!innerValue.value
+    )
+    const togglePasswordVisible = () => {
+      passwordVisible.value = !passwordVisible.value
+    }
+    const NOOP = () => {}
+    const keepFocus = async () => {
+      await nextTick()
+      inputRef.value.focus()
+    }
+    const handleInput = () => {
+      emits('update:modelValue', innerValue.value)
+      emits('input', innerValue.value)
+    }
+    const handleChange = () => {
+      emits('change', innerValue.value)
+    }
+    const handleFocus = (event: FocusEvent) => {
+      isFocus.value = true
+      emits('focus', event)
+    }
+    const handleBlur = (event: FocusEvent) => {
+      console.log('blur triggered')
+      isFocus.value = false
+      emits('blur', event)
+    }
+    const clear = () => {
+      console.log('clear triggered')
+      innerValue.value = ''
+      emits('update:modelValue', '')
+      emits('clear')
+      emits('input', '')
+      emits('change', '')
+    }
+    watch(() => props.modelValue, (newValue) => {
+      innerValue.value = newValue
+    })
+    defineExpose({
+      ref: inputRef
+    })
+    </script>
