@@ -21,9 +21,17 @@
             </span>
             <input :type="showPassword ? (passwordVisible ? 'text' : 'password') : type"
                 class="X-input__inner"
+                ref="inputRef"
+                v-bind="attrs"
                 :disabled="disabled"
+                :readonly="readonly"
+                :autocomplete="autocomplete"
+                :placeholder="placeholder"
+                :autofocus="autofocus"
+                :form="form"
                 v-model="innerValue"
                 @input="handleInput"
+                @change="handleChange"
                 @focus="handleFocus"
                 @blur="handleBlur" />
             <span v-if="$slots.suffix || showClear || showPasswordArea" class="x-input__suffix">
@@ -40,9 +48,17 @@
         <!-- textarea -->
         <template v-else>
             <textarea 
-                class="x-textarea__wrapper" 
+                ref="inputRef"
+                class="x-textarea__wrapper"
+                v-bind="attrs"
                 :disabled="disabled"
+                :readonly="readonly"
+                :autocomplete="autocomplete"
+                :placeholder="placeholder"
+                :autofocus="autofocus"
+                :form="form"
                 v-model="innerValue"
+                @change="handleChange"
                 @input="handleInput"
                 @focus="handleFocus"
                 @blur="handleBlur"></textarea>
@@ -52,20 +68,25 @@
     
 <script setup lang='ts'>
 import type { InputProps, InputEmits } from './types';
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed, useAttrs } from 'vue';
+import { Ref } from "vue";
 import Icon from '@/components/Icon/Icon.vue';
 defineOptions({
-    name: 'XInput'
+    name: 'XInput',
+    inheritAttrs: false
 })
 
 const props = withDefaults(defineProps<InputProps>(), {
-    type: 'text'
+    type: 'text',
+    autocomplete: 'off'
 })
 
 const emits = defineEmits<InputEmits>()
+const attrs = useAttrs()
 const innerValue = ref(props.modelValue)
 const isFocus = ref(false)
 const passwordVisible = ref(false)
+const inputRef = ref() as Ref<HTMLInputElement>
 
 const showClear = computed(() => props.clearable && !props.disabled && !!innerValue.value && isFocus.value)
 const showPasswordArea = computed(() => 
@@ -77,20 +98,33 @@ const togglePasswordVisible = () => {
 
 const handleFocus = () => {
     isFocus.value = true
+    emits('focus', event)
 }
 const handleBlur = () => {
     isFocus.value = false
+    emits('blur', event)
 }
 const clear = () => {
     innerValue.value = ''
     emits('update:modelValue', '')
+    emits('clear')
+    emits('input', '')
+    emits('change', '')
 }
 watch(innerValue, (newValue) => {
     innerValue.value = newValue
 })
 const handleInput = () => {
     emits('update:modelValue', innerValue.value)
-} 
+    emits('input', innerValue.value)
+}
+const handleChange = () => {
+    emits('change', innerValue.value)
+}
+
+defineExpose({
+    ref: inputRef
+})
 </script>
     
 <style>
