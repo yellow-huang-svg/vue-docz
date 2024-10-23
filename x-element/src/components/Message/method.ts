@@ -9,8 +9,6 @@ export const createMessage = (props: CreateMessageProps) => {
     const id = `message_${seed++}`
     const container = document.createElement('div')
     const destroy = () => {
-        console.log(1111);
-
         // 删除数组中的实例
         const idx = instances.findIndex(instance => instance.id === id)
         if (idx === -1) return
@@ -61,4 +59,10 @@ export const getLastBottomOffset = (id: string) => {
         const prev = instances[idx -1]
         return prev.vm.exposed!.bottomOffset.value
     }
+}
+
+export const closeAll = () => {
+    instances.forEach(instance => {
+        instance.destroy()
+    })
 }
