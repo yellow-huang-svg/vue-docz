@@ -5,11 +5,13 @@
         @click="toggleDropdown">
         <Tooltip
             placement="bottom-start"
-            manual>
+            manual
+            :popperOptions="popperOptions">
             <Input 
-                v-model="innerValue"
+                v-model="states.inputValue"
                 :disabled="disabled"
-                :placeholder="placeholder">
+                :placeholder="placeholder"
+                readonly>
             </Input>
             <template #content>
                 <ul class="x-select__menu">
@@ -31,18 +33,47 @@
     
 <script setup lang='ts'>
 import { ref, reactive, Ref } from "vue";
-import type { SelectProps, SelectEmits, SelectOption } from './types'
+import type { SelectProps, SelectEmits, SelectOption, SelectStates } from './types'
 import Tooltip from '@/components/Tooltip/Tooltip.vue';
 import Input from '@/components/Input/Input.vue';
 import type { TooltipInstance } from '../Tooltip/types';
+
+const findOption = (value: string) => {
+    const option = props.options.find(option => option.value === value)
+    return option ? option : null
+}
 defineOptions({
     name: 'XSelect'
 })
 const props = defineProps<SelectProps>()
 const emits = defineEmits<SelectEmits>()
-const innerValue = ref('')
+const initialOption = findOption(props.modelValue)
+const states = reactive<SelectStates>({
+    inputValue: initialOption ? initialOption.label : '',
+    selectedOption: initialOption
+})
 const tooltipRef = ref() as Ref<TooltipInstance>
 const isDropdownShow = ref(false)
+const popperOptions = {
+    modifiers: [
+        {
+            name: 'offset',
+            options: {
+                offset: [0, 9]
+            }
+        },
+        {
+            name: 'sameWidth',
+            enabled: true,
+            fn: ({ state } : {state: any}) => {
+                state.style.popper.width = `${state.rects.reference.width}px`
+            },
+            phase: 'beforeWrite',
+            requires: ['computeStyles']
+        }
+    ]
+}
+
 const controlDropdown = (show: boolean) => {
     if (show) {
         tooltipRef.value.show()
@@ -60,6 +91,15 @@ const toggleDropdown = () => {
     } else {
         controlDropdown(true)
     }
+}
+
+const itemSelect = (e: SelectOption) => {
+    if (e.disabled) return
+    states.inputValue = e.label
+    states.selectedOption = e
+    emits('change', e.value)
+    emits('update:modelValue', e.value)
+    controlDropdown(false)
 }
 </script>
     
