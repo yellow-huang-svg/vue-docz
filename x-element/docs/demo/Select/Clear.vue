@@ -11,5 +11,4 @@ const options2 = [
 </script>
 <template>
   <Select v-model="test" placeholder="请选择" :options="options2" clearable />
-  <span>{{test}}</span>
 </template>
