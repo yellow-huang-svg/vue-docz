@@ -1,15 +1,15 @@
 import {
-  computed,
-  defineComponent,
-  h,
-  watch
-} from "./chunk-L2JNJ22P.js";
-import {
   config$1,
   icon,
   parse$1,
   text
 } from "./chunk-ORIXCKA4.js";
+import {
+  computed,
+  defineComponent,
+  h,
+  watch
+} from "./chunk-L2JNJ22P.js";
 
 // node_modules/@fortawesome/vue-fontawesome/index.es.js
 function ownKeys(e, r) {

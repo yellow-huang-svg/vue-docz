@@ -4,22 +4,22 @@ layout: home
 
 hero:
   name: "X Element"
-  text: "A VitePress Site"
-  tagline: My great project tagline
+  text: ""
+  tagline: 基于Vue3.3和TS4的组件库
   actions:
     - theme: brand
-      text: Markdown Examples
+      text: 开始使用
       link: /markdown-examples
     - theme: alt
-      text: API Examples
-      link: /api-examples
+      text: 源码
+      link: https://e.coding.net/g-inct5705/xelement/X.git
 
 features:
-  - title: Feature A
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature B
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature C
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
+  - title: 使用技术
+    details: Vue3.2 + Typescript4， Vite，Vitest， Vitepress，Vue-test-utils2，Rollup, Postcss
+  - title: 长期维护
+    details: 长期维护
+  - title: 单元测试
+    details: Vitest，Vue-test-utils2 完成单元测试
 ---
 

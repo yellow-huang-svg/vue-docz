@@ -5,8 +5,8 @@ import VueMacros from 'unplugin-vue-macros'
 import { containerPreview, componentPreview } from '@vitepress-demo-preview/plugin'
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: "My Awesome Project",
-  description: "A VitePress Site",
+  title: "X Element",
+  description: "基于Vue3.3 + TS4的组件库 ",
   vite: {
     plugins: [
       VueMacros.vite({
@@ -32,26 +32,18 @@ export default defineConfig({
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      { text: 'Home', link: '/home-element' },
-      { text: 'Examples', link: '/markdown-examples' },
-      { text: 'Test', link: '/markdown-examples' }
+      { text: '开始使用', link: '/home-element' },
+      { text: '组件', link: '/components/button' },
     ],
 
     sidebar: [
-      {
-        text: 'Examples',
-        items: [
-          { text: 'Markdown Examples', link: '/markdown-examples' },
-          { text: 'Runtime API Examples', link: '/api-examples' },
-          { text: 'Test here', link: '/api-examples' }
-        ]
-      },
       {
         text: 'Basic',
         items: [
           {text: 'Button', link: '/components/button' },
           {text: 'Input', link: '/components/input' },
           {text: 'Switch', link: '/components/switch' },
+          {text: 'Select', link: '/components/select' },
         ]
       }
     ],

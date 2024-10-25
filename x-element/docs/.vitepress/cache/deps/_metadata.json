@@ -2,12 +2,12 @@
   "hash": "f9cfdcaf",
   "configHash": "b91393b5",
   "lockfileHash": "6e69915e",
-  "browserHash": "0a72c5d1",
+  "browserHash": "043c5c88",
   "optimized": {
     "vue": {
       "src": "../../../../node_modules/vue/dist/vue.runtime.esm-bundler.js",
       "file": "vue.js",
-      "fileHash": "7e80bf88",
+      "fileHash": "310f645a",
       "needsInterop": false
     },
     "vitepress > @vue/devtools-api": {
@@ -19,13 +19,13 @@
     "vitepress > @vueuse/core": {
       "src": "../../../../node_modules/@vueuse/core/index.mjs",
       "file": "vitepress___@vueuse_core.js",
-      "fileHash": "e08f0e56",
+      "fileHash": "0aa2de98",
       "needsInterop": false
     },
     "@fortawesome/fontawesome-svg-core": {
       "src": "../../../../node_modules/@fortawesome/fontawesome-svg-core/index.mjs",
       "file": "@fortawesome_fontawesome-svg-core.js",
-      "fileHash": "b180f02f",
+      "fileHash": "f729bbdc",
       "needsInterop": false
     },
     "@fortawesome/free-solid-svg-icons": {
@@ -37,7 +37,7 @@
     "@vitepress-demo-preview/component": {
       "src": "../../../../node_modules/@vitepress-demo-preview/component/dist/preview-component.js",
       "file": "@vitepress-demo-preview_component.js",
-      "fileHash": "aa85b523",
+      "fileHash": "fa08cfcc",
       "needsInterop": false
     },
     "lodash-es": {
@@ -49,16 +49,22 @@
     "@fortawesome/vue-fontawesome": {
       "src": "../../../../node_modules/@fortawesome/vue-fontawesome/index.es.js",
       "file": "@fortawesome_vue-fontawesome.js",
-      "fileHash": "ae342e06",
+      "fileHash": "97be8c00",
+      "needsInterop": false
+    },
+    "@popperjs/core": {
+      "src": "../../../../node_modules/@popperjs/core/lib/index.js",
+      "file": "@popperjs_core.js",
+      "fileHash": "dca2ef0f",
       "needsInterop": false
     }
   },
   "chunks": {
-    "chunk-L2JNJ22P": {
-      "file": "chunk-L2JNJ22P.js"
-    },
     "chunk-ORIXCKA4": {
       "file": "chunk-ORIXCKA4.js"
+    },
+    "chunk-L2JNJ22P": {
+      "file": "chunk-L2JNJ22P.js"
     }
   }
 }
