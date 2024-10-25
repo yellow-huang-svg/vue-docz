@@ -16,9 +16,10 @@
         <Input 
           v-model="states.inputValue"
           :disabled="disabled"
-          :placeholder="placeholder"
+          :placeholder="filteredPlaceholder"
           ref="inputRef"
-          readonly
+          :readonly="!filterable || !isDropdownShow"
+          @input="onFilter"
         >
           <template #suffix>
             <Icon @click.stop="onClear" @mousedown.prevent="NOOP" v-if="showClearIcon" icon="circle-xmark" class="x-input__clear" />
@@ -27,7 +28,7 @@
         </Input>
         <template #content>
           <ul class="x-select__menu">
-            <template v-for="(item, index) in options" :key="index">
+            <template v-for="(item, index) in filteredOptions" :key="index">
               <li 
                 class="x-select__menu-item"
                 :class="{'is-disabled': item.disabled, 'is-selected': states.selectedOption?.value === item.value }"
@@ -43,7 +44,8 @@
     </div>  
     </template>
     <script setup lang="ts">
-    import { ref, reactive, computed } from 'vue'
+    import { ref, reactive, computed, watch } from 'vue'
+    import { isFunction } from 'lodash-es'
     import type { Ref } from 'vue'
     import type { SelectProps, SelectEmits, SelectOption, SelectStates } from './types'
     import Tooltip from '../Tooltip/Tooltip.vue'
@@ -90,6 +92,23 @@
         }
       ],
     }
+    // 本地储存一个响应式对象
+    const filteredOptions = ref(props.options)
+    watch(() => props.options, (newValue) => {
+        filteredOptions.value = newValue
+    })
+
+    const generateFilterOptions = (searchValue: string) => {
+        if (!props.filterable) return
+        if (props.filterMethod && isFunction(props.filterMethod)) {
+            filteredOptions.value = props.filterMethod(searchValue)
+        } else {
+            filteredOptions.value = props.options.filter(option => option.label.includes(searchValue))
+        }
+    }
+    const onFilter = () => {
+        generateFilterOptions(states.inputValue)
+    }
     const showClearIcon = computed(() => {
         // hover 上去
         // props.clearable 为 true
@@ -108,11 +127,28 @@
         emits('update:modelValue', '')
     }
     const NOOP = () => {}
+    const filteredPlaceholder = computed(() => {
+        return (props.filterable && states.selectedOption && isDropdownShow.value)
+            ? states.selectedOption.label : props.placeholder
+    })
     const controlDropdown = (show: boolean) => {
       if (show) {
+        // filter 模式
+        // 之前选择过对应的值
+        if (props.filterable && states.selectedOption) {
+            states.inputValue = ''
+        }
+        // 进行一次默认选项的生成
+        if (props.filterable) {
+            generateFilterOptions(states.inputValue)
+        }
         tooltipRef.value.show()
       } else {
         tooltipRef.value.hide()
+        // blur时候将之前的值回灌到input上
+        if (props.filterable) {
+            states.inputValue = states.selectedOption ? states.selectedOption.label : ''
+        }
       }
       isDropdownShow.value = show
       emits('visible-change', show)
