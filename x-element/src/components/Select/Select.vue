@@ -34,7 +34,7 @@
                 :id="`select-item-${item.value}`"
                 @click.stop="itemSelect(item)"
               >
-                {{item.label}}
+                <RenderVNode :vNode="renderLabel ? renderLabel(item) : item.label" />
               </li>
             </template>
           </ul>
@@ -51,6 +51,7 @@
     import Input from '../Input/Input.vue'
     import Icon from '../Icon/Icon.vue'
     import type { InputInstance } from '../Input/types'
+    import RenderVNode from '../Common/RenderVnode';
     
     const findOption = (value: string) => {
       const option = props.options.find(option => option.value === value)
