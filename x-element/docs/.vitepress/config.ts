@@ -7,6 +7,13 @@ import { containerPreview, componentPreview } from '@vitepress-demo-preview/plug
 export default defineConfig({
   title: "X Element",
   description: "基于Vue3.3 + TS4的组件库 ",
+  head:[
+    /**
+     * 这里用到了公用目录 public ： 资源路径可以直接用绝对路径 /xxx
+     * 渲染效果 ：<link rel="icon" href="/abc.png">
+     */
+    ['link',{rel:'icon',href:'http://saner.xyz/images/favicon-16.png'}], 
+  ],
   vite: {
     plugins: [
       VueMacros.vite({
