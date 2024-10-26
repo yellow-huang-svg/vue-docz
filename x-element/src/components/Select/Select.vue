@@ -19,7 +19,8 @@
           :placeholder="filteredPlaceholder"
           ref="inputRef"
           :readonly="!filterable || !isDropdownShow"
-          @input="onFilter"
+          @input="debounceOnFilter"
+          @keydown="handleKeydown"
         >
           <template #suffix>
             <Icon @click.stop="onClear" @mousedown.prevent="NOOP" v-if="showClearIcon" icon="circle-xmark" class="x-input__clear" />
@@ -37,7 +38,10 @@
             <template v-for="(item, index) in filteredOptions" :key="index">
               <li 
                 class="x-select__menu-item"
-                :class="{'is-disabled': item.disabled, 'is-selected': states.selectedOption?.value === item.value }"
+                :class="{
+                    'is-disabled': item.disabled,
+                    'is-selected': states.selectedOption?.value === item.value,
+                    'is-highlighted': states.highlightIndex === index }"
                 :id="`select-item-${item.value}`"
                 @click.stop="itemSelect(item)"
               >
@@ -51,7 +55,7 @@
     </template>
     <script setup lang="ts">
     import { ref, reactive, computed, watch, provide } from 'vue';
-    import { isFunction } from 'lodash-es'
+    import { isFunction, debounce } from 'lodash-es'
     import type { Ref } from 'vue'
     import type { SelectProps, SelectEmits, SelectOption, SelectStates } from './types'
     import Tooltip from '../Tooltip/Tooltip.vue'
@@ -71,6 +75,7 @@
     const props = withDefaults(defineProps<SelectProps>(), {
         options: () => []
     })
+    const timeout = computed(() => props.remote ? 300 : 0)
     const emits = defineEmits<SelectEmits>()
     const initialOption = findOption(props.modelValue)
     const tooltipRef = ref() as Ref<TooltipInstance>
@@ -79,7 +84,8 @@
       inputValue: initialOption ? initialOption.label : '',
       selectedOption: initialOption,
       mouseHover: false,
-      loading: false
+      loading: false,
+      highlightIndex: -1
     })
     const isDropdownShow = ref(false)
     const popperOptions: any = {
@@ -124,10 +130,60 @@
         } else {
             filteredOptions.value = props.options.filter(option => option.label.includes(searchValue))
         }
+        states.highlightIndex = -1
     }
     const onFilter = () => {
         generateFilterOptions(states.inputValue)
     }
+
+    const debounceOnFilter = debounce(() => {
+        onFilter()
+    }, timeout.value)
+
+    const handleKeydown = (e: KeyboardEvent) => {
+        switch (e.key) {
+            case 'Enter':
+                if (!isDropdownShow.value) {
+                    controlDropdown(true)
+                } else {
+                    if (states.highlightIndex > -1 && filteredOptions.value[states.highlightIndex]) {
+                        itemSelect(filteredOptions.value[states.highlightIndex])
+                    } else {
+                        controlDropdown(false)
+                    }
+                }
+                break;
+            case 'Escape':
+                if (isDropdownShow.value) {
+                    controlDropdown(false)
+                }
+                break;
+            case 'ArrowUp':
+                 e.preventDefault()
+                // states.highlightIndex = -1
+                if (filteredOptions.value.length > 0) {
+                    if (states.highlightIndex === -1 || states.highlightIndex === 0) {
+                        states.highlightIndex = filteredOptions.value.length - 1
+                    } else {
+                        states.highlightIndex --
+                    }
+                }
+                break;
+            case 'ArrowDown':
+                e.preventDefault()
+                if (filteredOptions.value.length > 0) {
+                    if (states.highlightIndex === -1 || states.highlightIndex === (filteredOptions.value.length - 1)) {
+                        states.highlightIndex = 0
+                    } else {
+                        states.highlightIndex ++
+                    }
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
     const showClearIcon = computed(() => {
         // hover 上去
         // props.clearable 为 true
@@ -168,6 +224,7 @@
         if (props.filterable) {
             states.inputValue = states.selectedOption ? states.selectedOption.label : ''
         }
+        states.highlightIndex = -1
       }
       isDropdownShow.value = show
       emits('visible-change', show)
