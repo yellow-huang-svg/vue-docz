@@ -72,6 +72,13 @@ const remoteFilter = (query) => {
     }
   })
 }
+
+const handleFetch = (query) => {
+  if (!query) return Promise.resolve([])
+  return fetch(`/search/repositories?q=${query}`).then(res => res.json()).then(({item}) => {
+    return items.slice(0, 10).map(item => ({label: item.name, value: item.id}))
+  })
+}
 </script>
 <template>
   <Select 
@@ -79,6 +86,6 @@ const remoteFilter = (query) => {
     placeholder="搜索远程结果"
     filterable
     remote
-    :remote-method="remoteFilter"
+    :remote-method="handleFetch"
   />
 </template>
