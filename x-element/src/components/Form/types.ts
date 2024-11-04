@@ -5,6 +5,9 @@ export interface FormItemProps {
     prop?: string
 }
 
+export interface FormItemRule extends RuleItem {
+    trigger?: string
+}
 export type FormRules = Record<string, RuleItem[]>
 
 export interface FormProps {
@@ -13,11 +16,13 @@ export interface FormProps {
 }
 
 export interface FormContext extends FormProps {
-
+    addField: (field: FormItemContext) => void
+    removeField: (field: FormItemContext) => void
 }
 
 export interface FormItemContext {
-    validate: () => any
+    prop: string
+    validate: (trigger?: string) => any
 }
 export interface FormValidateFailure {
     errors: ValidateError[] | null

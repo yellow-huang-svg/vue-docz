@@ -18,15 +18,14 @@
         </div>
         {{ innerValue }}
         {{ itemRules }}
-        <button @click.prevent="validate"> Validator </button>
     </div>
 </template>
     
 <script setup lang='ts'>
 import type { FormItemProps, FormValidateFailure, FormItemContext } from './types'
-import { inject, computed, reactive, provide } from 'vue';
+import { inject, computed, reactive, provide, onMounted, onUnmounted } from 'vue';
 import { isNil } from 'lodash-es'
-import { formContextKey, formItemContextKey } from './types';
+import { formContextKey, formItemContextKey, FormContext } from './types';
 import Schema from 'async-validator'
 defineOptions({
     name: 'XFormItem'
@@ -58,12 +57,28 @@ const itemRules = computed(() => {
     }
 })
 
-const validate = () => {
+const getTriggeredRules = (trigger?: string) => {
+    const rules = itemRules.value
+    if (rules) {
+        return rules.filter(rule => {
+            if (!rule.trigger || !trigger) return true
+            return rule.trigger && rule.trigger === trigger
+        })
+    } else {
+        return []
+    }
+}
+
+const validate = (trigger: string) => {
     const modelName = props.prop
+    const triggeredRules = getTriggeredRules(trigger)
+    if (triggeredRules.length === 0) {
+        return true
+    }
     if (modelName) {
         validateStatus.loading = true
         const validator = new Schema({
-            [modelName]: itemRules.value
+            [modelName]: triggeredRules
         })
         validator.validate({[modelName]: innerValue.value})
             .then(() => {
@@ -81,9 +96,20 @@ const validate = () => {
 }
 
 const context: FormItemContext = {
-    validate
+    validate,
+    prop: props.prop || ''
 }
 provide(formItemContextKey, context)
+
+onMounted(() => {
+    if (props.prop) {
+        formContext?.addField(context)
+    }
+})
+
+onUnmounted(() => {
+    formContext?.removeField(context)
+})
 </script>
     
 <style>
