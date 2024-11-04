@@ -1,5 +1,10 @@
 <template>
-    <div class="x-form-item">
+    <div class="x-form-item"
+        :class="{
+            'is-error': validateStatus.state === 'error',
+            'is-success': validateStatus.state === 'success',
+            'is-loading': validateStatus.loading,
+        }">
         <label for="" class="x-form-item__label">
             <slot name="label" :label="label">
                 {{ label }}
@@ -7,25 +12,36 @@
         </label>
         <div class="x-form-item__content">
             <slot />
+            <div class="x-form-item__error-msg" v-if="validateStatus.state === 'error'">
+                {{ validateStatus.errorMessage }}
+            </div>
         </div>
-        {{ innerValue - itemRules }}
+        {{ innerValue }}
+        {{ itemRules }}
+        <button @click.prevent="validate"> Validator </button>
     </div>
 </template>
     
 <script setup lang='ts'>
-import type { FormItemProps } from './types'
-import { inject, computed } from 'vue';
+import type { FormItemProps, FormValidateFailure } from './types'
+import { inject, computed, reactive } from 'vue';
 import { isNil } from 'lodash-es'
 import { formContextKey } from './types';
+import Schema from 'async-validator'
 defineOptions({
     name: 'XFormItem'
 })
 const props = defineProps<FormItemProps>()
 
 const formContext = inject(formContextKey)
-
+const validateStatus = reactive({
+    state: 'init',
+    errorMessage: '',
+    loading: false
+})
 const innerValue = computed(() => {
     const model = formContext?.model
+    
     if (model && props.prop && !isNil(model[props.prop])) {
         return model[props.prop]
     } else {
@@ -41,6 +57,28 @@ const itemRules = computed(() => {
         return []
     }
 })
+
+const validate = () => {
+    const modelName = props.prop
+    if (modelName) {
+        validateStatus.loading = true
+        const validator = new Schema({
+            [modelName]: itemRules.value
+        })
+        validator.validate({[modelName]: innerValue.value})
+            .then(() => {
+                validateStatus.state = 'success'
+            })
+            .catch((e: FormValidateFailure) => {
+                const { errors } = e
+                validateStatus.state = 'error'
+                validateStatus.errorMessage = (errors && errors.length > 0) ? errors[0].message || '' : ''
+                console.log(e.errors);
+            }).finally(() => {
+                validateStatus.loading = false
+            })
+    }
+}
 </script>
     
 <style>
