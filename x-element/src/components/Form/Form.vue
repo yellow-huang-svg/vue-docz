@@ -6,7 +6,8 @@
 </template>
     
 <script setup lang='ts'>
-import type { FormProps, FormItemContext, FormContext } from './types'
+import type { ValidateFieldsError } from 'async-validator'
+import type { FormInstance, FormProps, FormItemContext, FormContext, FormValidateFailure } from './types'
 import { formContextKey } from './types';
 import { provide } from 'vue';
 const props = defineProps<FormProps>()
@@ -26,14 +27,31 @@ const removeField: FormContext['removeField'] = (field) => {
     }
 }
 
-const validate = () => {
+const validate = async() => {
+    let validationErrors: ValidateFieldsError = {}
     console.log('fields', fields);
-    
+    for (const field of fields) {
+        try {
+            await field.validate('')
+        } catch(e) {
+            const error = e as FormValidateFailure
+            validationErrors = {
+                ...validationErrors,
+                ...error.fields
+            }
+        }
+    }
+    if (Object.keys(validationErrors).length === 0) return true
+    return Promise.reject(validationErrors)
 }
 provide(formContextKey, {
     ...props,
     addField,
     removeField
+})
+
+defineExpose<FormInstance>({
+    validate
 })
 </script>
     
