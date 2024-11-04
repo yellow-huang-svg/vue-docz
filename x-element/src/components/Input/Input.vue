@@ -91,10 +91,11 @@
     </div>
     </template>
     <script setup lang="ts">
-    import { ref, watch, computed, useAttrs, nextTick } from 'vue'
+    import { ref, watch, computed, useAttrs, nextTick, inject } from 'vue';
     import type { Ref } from 'vue'
     import type { InputProps, InputEmits } from './types'
     import Icon from '../Icon/Icon.vue'
+    import { formItemContextKey } from '@/components/Form/types'
     
     defineOptions({
       name: 'xInput',
@@ -107,6 +108,11 @@
     const isFocus = ref(false)
     const passwordVisible = ref(false)
     const inputRef = ref() as Ref<HTMLInputElement>
+
+    const formItemContext = inject(formItemContextKey)
+    const runValidation = () => {
+      formItemContext?.validate()
+    }
     
     const showClear = computed(() => 
       props.clearable &&
@@ -142,6 +148,7 @@
       console.log('blur triggered')
       isFocus.value = false
       emits('blur', event)
+      runValidation()
     }
     const clear = () => {
       console.log('clear triggered')
