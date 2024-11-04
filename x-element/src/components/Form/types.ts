@@ -23,6 +23,8 @@ export interface FormContext extends FormProps {
 export interface FormItemContext {
     prop: string
     validate: (trigger?: string) => any
+    resetField() : void
+    clearValidate(): void
 }
 export interface FormValidateFailure {
     errors: ValidateError[] | null
@@ -31,6 +33,8 @@ export interface FormValidateFailure {
 
 export interface FormInstance {
     validate: () => Promise<any>
+    resetFields: (props?: string[]) => void
+    clearValidate: (props?: string[]) => void
 }
 
 export const formContextKey: InjectionKey<FormContext> = Symbol('formContextKey')

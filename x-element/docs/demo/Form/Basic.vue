@@ -17,7 +17,7 @@
             </FormItem>
             <div>
                 <Button type="primary" @click.prevent="submit">Submit</Button>
-                <Button>Reset</Button>
+                <Button @click.prevent="reset">Reset</Button>
             </div>
         </Form>
         <p>
@@ -40,7 +40,7 @@ const model = reactive({
 })
 
 const rules = {
-    email: [{ type: 'email', required: true, trigger: 'blur'}, { type: 'string', required: true, trigger: 'input'}],
+    email: [{ type: 'email', required: true, trigger: 'blur'}],
     password: [{ type: 'string', required: true, trigger: 'blur', min: 3, max: 5}],
     test: [{ type: 'string', required: true, trigger: 'blur'}],
 }
@@ -54,6 +54,10 @@ const submit = async () => {
     } catch(e) {
         console.log('error!', e);
     }
+}
+
+const reset = () => {
+    formRef.value.clearValidate()
 }
 </script>
     
