@@ -20,9 +20,15 @@ export interface FormContext extends FormProps {
     removeField: (field: FormItemContext) => void
 }
 
+export interface ValidateStatusProp {
+    state: 'init' | 'success' | 'error';
+    errorMessage: string;
+    loading: boolean
+}
+
 export interface FormItemContext {
     prop: string
-    validate: (trigger?: string) => any
+    validate: (trigger?: string) => Promise<any>
     resetField() : void
     clearValidate(): void
 }
@@ -35,6 +41,13 @@ export interface FormInstance {
     validate: () => Promise<any>
     resetFields: (props?: string[]) => void
     clearValidate: (props?: string[]) => void
+}
+
+export interface FormItemInstance {
+    validateStatus: ValidateStatusProp
+    validate: (trigger?: string) => Promise<any>
+    resetField() : void
+    clearValidate(): void
 }
 
 export const formContextKey: InjectionKey<FormContext> = Symbol('formContextKey')

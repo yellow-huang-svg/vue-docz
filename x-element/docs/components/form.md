@@ -4,11 +4,13 @@ description: Form 组件的文档
 ---
 # Form 表单
 
-通过折叠面板收纳内容区域
+表单包含输入框，单选框，下拉选择，多选框等用户输入的组件。使用表单，您可以收集、验证和提交数据。
 
-## 基础用法
+## 典型表单
 
-可同时展开多个面板，面板之间不影响
+最基础的表单包括各种输入表单项，比如input、select、radio、checkbox等。
+
+在每一个form组件中，你需要一个form-item字段作为输入项的容器，用于获取值与验证值。
 
 <preview path="../demo/Form/Basic.vue" title="表单" description="Form 表单"></preview>
 

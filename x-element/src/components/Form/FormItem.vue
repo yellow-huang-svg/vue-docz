@@ -4,6 +4,7 @@
             'is-error': validateStatus.state === 'error',
             'is-success': validateStatus.state === 'success',
             'is-loading': validateStatus.loading,
+            'is-required': isRequired
         }">
         <label for="" class="x-form-item__label">
             <slot name="label" :label="label">
@@ -16,16 +17,14 @@
                 {{ validateStatus.errorMessage }}
             </div>
         </div>
-        {{ innerValue }}
-        {{ itemRules }}
     </div>
 </template>
     
 <script setup lang='ts'>
-import type { FormItemProps, FormValidateFailure, FormItemContext } from './types'
+import type { FormItemProps, FormValidateFailure, FormItemContext, ValidateStatusProp } from './types'
 import { inject, computed, reactive, provide, onMounted, onUnmounted } from 'vue';
 import { isNil } from 'lodash-es'
-import { formContextKey, formItemContextKey, FormContext } from './types';
+import { formContextKey, formItemContextKey, FormItemInstance } from './types';
 import Schema from 'async-validator'
 defineOptions({
     name: 'XFormItem'
@@ -33,7 +32,7 @@ defineOptions({
 const props = defineProps<FormItemProps>()
 
 const formContext = inject(formContextKey)
-const validateStatus = reactive({
+const validateStatus: ValidateStatusProp = reactive({
     state: 'init',
     errorMessage: '',
     loading: false
@@ -70,7 +69,11 @@ const getTriggeredRules = (trigger?: string) => {
     }
 }
 
-const validate = (trigger: string) => {
+const isRequired = computed(() => {
+    return itemRules.value.some(rule => rule.required)
+})
+
+const validate = async (trigger: string) => {
     const modelName = props.prop
     const triggeredRules = getTriggeredRules(trigger)
     if (triggeredRules.length === 0) {
@@ -130,6 +133,13 @@ onMounted(() => {
 
 onUnmounted(() => {
     formContext?.removeField(context)
+})
+
+defineExpose<FormItemInstance>({
+    validateStatus,
+    validate,
+    resetField,
+    clearValidate
 })
 </script>
     

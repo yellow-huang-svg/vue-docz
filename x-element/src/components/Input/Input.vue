@@ -111,7 +111,7 @@
 
     const formItemContext = inject(formItemContextKey)
     const runValidation = (trigger?: string) => {
-      formItemContext?.validate(trigger)
+      formItemContext?.validate(trigger).catch(e => console.log(e.error))
     }
     
     const showClear = computed(() => 

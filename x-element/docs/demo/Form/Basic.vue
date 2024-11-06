@@ -6,13 +6,13 @@
             </FormItem>
             <FormItem label="the password" prop="password">
                 <template #label="{ label }">
-                    <Button>{{ label }}</Button>
+                   {{ label }}
                 </template>
                 <Input type="password" v-model="model.password"></Input>
             </FormItem>
             <FormItem label="test value" prop="test">
                 <template #default="{ validate }">
-                    <input type="text" v-model="model.test" @blur="validate"/>
+                    <Input type="text" v-model="model.test" @blur="validate"/>
                 </template>
             </FormItem>
             <div>
@@ -20,10 +20,6 @@
                 <Button @click.prevent="reset">Reset</Button>
             </div>
         </Form>
-        <p>
-            form Rule
-           {{ model }}
-        </p>
     </div>
 </template>
     
